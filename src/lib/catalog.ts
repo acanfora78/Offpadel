@@ -8,16 +8,10 @@
  *
  * Tutti gli importi sono in CENTESIMI interi. Nessun float tocca il denaro.
  *
- * ─────────────────────────────────────────────────────────────────────────────
- * DA COMPLETARE DAL PDF (brand/off-padel-catalogo.pdf, non ancora nel repo):
- *   • `specifiche` marcate DA_PDF — materiali, pesi, dimensioni mancanti
- *   • `caratteristiche` — elenco puntato per prodotto
- *   • `immagini` — i render del catalogo
- *   • `packagingCentesimi` — confermato solo per `overgrip-3` (€0,62, dal brief)
- *   • `targetPreordini` — stimati su MOQ plausibili, da allineare col fornitore
- * Nessuno di questi valori è stato inventato in modo da apparire definitivo:
- * ciò che manca è marcato, non riempito.
- * ─────────────────────────────────────────────────────────────────────────────
+ * Specifiche e caratteristiche sono trascritte da brand/off-padel-catalogo.pdf
+ * (9 pagine, lookbook di render). Le schede di asciugamano, borraccia e borsa
+ * riportano tabelle tecniche complete; le altre pagine sono solo render, quindi
+ * i dati mancanti restano marcati DA_FORNITORE anziché essere inventati.
  */
 
 import type { Categoria } from './brand';
@@ -69,7 +63,7 @@ export type StatoProdotto = 'preorder' | 'waitlist';
 export type Variante = {
   id: string;
   nome: string;
-  /** Coppia di colori per la pastiglia nel selettore. Un solo valore = tinta unita. */
+  /** Colori per la pastiglia nel selettore. Un solo valore = tinta unita. */
   swatch: [string] | [string, string];
 };
 
@@ -77,6 +71,12 @@ export type Variante = {
 export type Specifica = {
   label: string;
   valore: string;
+};
+
+/** Caratteristica: titolo breve + dettaglio, come nelle schede del PDF. */
+export type Caratteristica = {
+  titolo: string;
+  dettaglio: string;
 };
 
 /** Costi reali. Alimentano il blocco di trasparenza. Zero arrotondamenti di comodo. */
@@ -105,26 +105,33 @@ export type Prodotto = {
   /** Vuoto = prodotto senza taglia. Il form di lista d'attesa si adatta di conseguenza. */
   taglie: string[];
   specifiche: Specifica[];
-  caratteristiche: string[];
+  caratteristiche: Caratteristica[];
   immagini: Immagine[];
   /** Obiettivo del contatore preordini: `147 / 300 PRENOTATI`. */
   targetPreordini: number;
   descrizioneBreve: string;
+  /** Claim del PDF, dove esiste. Sottotitolo della scheda. */
+  claim?: string;
 };
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   VARIANTI CONDIVISE
+   COSTANTI DI CATALOGO
    ═══════════════════════════════════════════════════════════════════════════ */
 
 const NERO = '#0A0A0A';
-const LIME = '#C8F02E'; // DA_PDF: campionare il valore esatto
+const LIME = '#D6EC00';
 const BIANCO = '#FFFFFF';
 
 const TAGLIE_ABBIGLIAMENTO = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
 const TAGLIE_CALZE = ['35-38', '39-42', '43-46'];
 
-/** Segnaposto: il campo esiste, il dato no. Non spacciare per definitivo ciò che manca. */
-const DA_PDF = 'DA_PDF';
+/**
+ * Il PDF è un lookbook: mostra i prodotti, non li quota.
+ * Questi campi esistono e vanno riempiti col fornitore prima del lancio.
+ * Un dato mancante resta visibilmente mancante: dichiarare una composizione
+ * sbagliata in scheda è responsabilità da Codice del Consumo, non una svista.
+ */
+const DA_FORNITORE = 'DA_FORNITORE';
 
 /* ═══════════════════════════════════════════════════════════════════════════
    CATALOGO
@@ -142,15 +149,23 @@ export const CATALOGO: readonly Prodotto[] = [
     costi: { produzioneCentesimi: 120, packagingCentesimi: 62 },
     varianti: [],
     taglie: [],
+    claim: 'Massimo controllo. Sensibilità superiore.',
     specifiche: [
       { label: 'Contenuto', valore: '3 overgrip' },
-      { label: 'Spessore', valore: DA_PDF },
-      { label: 'Lunghezza', valore: DA_PDF },
-      { label: 'Materiale', valore: DA_PDF },
-      { label: 'Assorbenza', valore: DA_PDF },
+      { label: 'Colore', valore: 'Nero con logo Lime Fluo' },
+      { label: 'Spessore', valore: DA_FORNITORE },
+      { label: 'Lunghezza', valore: DA_FORNITORE },
+      { label: 'Materiale', valore: DA_FORNITORE },
     ],
-    caratteristiche: [],
-    immagini: [],
+    caratteristiche: [
+      { titolo: 'Presa tacky', dettaglio: 'Aderenza immediata, anche a mano asciutta.' },
+      { titolo: 'Assorbimento del sudore', dettaglio: 'Resta stabile per tutta la partita.' },
+      { titolo: 'Controllo superiore', dettaglio: 'Meno rotazione della racchetta in mano.' },
+      { titolo: 'Materiale durevole', dettaglio: 'Non si sfalda dopo due sessioni.' },
+    ],
+    immagini: [
+      { src: '/prodotti/overgrip.png', alt: 'Tre overgrip ØFF neri con logo lime, accanto alla confezione da tre' },
+    ],
     targetPreordini: 300,
     descrizioneBreve:
       'Tre overgrip. Il ricambio che cambia la partita più di qualsiasi racchetta nuova.',
@@ -165,15 +180,23 @@ export const CATALOGO: readonly Prodotto[] = [
     costi: { produzioneCentesimi: 430, packagingCentesimi: 110 },
     varianti: [],
     taglie: [],
+    claim: 'Massimo controllo. Sensibilità superiore.',
     specifiche: [
       { label: 'Contenuto', valore: '12 overgrip' },
-      { label: 'Spessore', valore: DA_PDF },
-      { label: 'Lunghezza', valore: DA_PDF },
-      { label: 'Materiale', valore: DA_PDF },
-      { label: 'Assorbenza', valore: DA_PDF },
+      { label: 'Colore', valore: 'Nero con logo Lime Fluo' },
+      { label: 'Spessore', valore: DA_FORNITORE },
+      { label: 'Lunghezza', valore: DA_FORNITORE },
+      { label: 'Materiale', valore: DA_FORNITORE },
     ],
-    caratteristiche: [],
-    immagini: [],
+    caratteristiche: [
+      { titolo: 'Presa tacky', dettaglio: 'Aderenza immediata, anche a mano asciutta.' },
+      { titolo: 'Assorbimento del sudore', dettaglio: 'Resta stabile per tutta la partita.' },
+      { titolo: 'Controllo superiore', dettaglio: 'Meno rotazione della racchetta in mano.' },
+      { titolo: 'Materiale durevole', dettaglio: 'Non si sfalda dopo due sessioni.' },
+    ],
+    immagini: [
+      { src: '/prodotti/overgrip.png', alt: 'Overgrip ØFF neri con logo lime accanto alla confezione' },
+    ],
     targetPreordini: 150,
     descrizioneBreve: 'Dodici overgrip. Una stagione intera, spedizione inclusa.',
   },
@@ -192,12 +215,20 @@ export const CATALOGO: readonly Prodotto[] = [
     taglie: [],
     specifiche: [
       { label: 'Contenuto', valore: '2 polsini' },
-      { label: 'Dimensioni', valore: DA_PDF },
-      { label: 'Composizione', valore: DA_PDF },
-      { label: 'Peso', valore: DA_PDF },
+      { label: 'Taglia', valore: 'Unica' },
+      { label: 'Ricamo', valore: 'ØFF su uno, Play Different. sull’altro' },
+      { label: 'Composizione', valore: DA_FORNITORE },
+      { label: 'Dimensioni', valore: DA_FORNITORE },
     ],
-    caratteristiche: [],
-    immagini: [],
+    caratteristiche: [
+      { titolo: 'Assorbenti', dettaglio: 'Spugna che tiene il sudore lontano dalla presa.' },
+      { titolo: 'Traspiranti', dettaglio: 'Non restano bagnati fino a fine partita.' },
+      { titolo: 'Elasticità premium', dettaglio: 'Stringono senza segnare il polso.' },
+      { titolo: 'Logo ricamato', dettaglio: 'Ricamo, non stampa: non si stacca al lavaggio.' },
+    ],
+    immagini: [
+      { src: '/prodotti/polsini.png', alt: 'Coppia di polsini ØFF in spugna nera, uno con logo ricamato bianco e uno con la scritta Play Different. in lime' },
+    ],
     targetPreordini: 250,
     descrizioneBreve: 'Coppia di polsini in spugna. Due combinazioni, nessuna neutra.',
   },
@@ -213,14 +244,20 @@ export const CATALOGO: readonly Prodotto[] = [
     taglie: [],
     specifiche: [
       { label: 'Capacità', valore: '750 ml' },
-      { label: 'Materiale', valore: DA_PDF },
-      { label: 'Altezza', valore: DA_PDF },
-      { label: 'Diametro', valore: DA_PDF },
-      { label: 'Peso a vuoto', valore: DA_PDF },
-      { label: 'Lavaggio', valore: DA_PDF },
+      { label: 'Materiale', valore: 'Polipropilene BPA free' },
+      { label: 'Temperatura', valore: '−10 °C / +80 °C' },
+      { label: 'Lavaggio', valore: 'Lavastoviglie, ripiano superiore' },
+      { label: 'Peso', valore: '100 g' },
     ],
-    caratteristiche: [],
-    immagini: [],
+    caratteristiche: [
+      { titolo: 'Beccuccio push-pull', dettaglio: 'Flusso rapido e senza sprechi.' },
+      { titolo: 'Presa ergonomica', dettaglio: 'Massimo comfort in ogni situazione.' },
+      { titolo: 'Misurazione incisa', dettaglio: 'Scala graduata per tenere sotto controllo l’idratazione.' },
+      { titolo: 'Base antiscivolo', dettaglio: 'Maggiore stabilità su ogni superficie.' },
+    ],
+    immagini: [
+      { src: '/prodotti/borraccia.png', alt: 'Borraccia ØFF nera da 750 ml con logo grigio e beccuccio push-pull lime' },
+    ],
     targetPreordini: 200,
     descrizioneBreve: 'Settecentocinquanta millilitri. Due set senza tornare allo spogliatoio.',
   },
@@ -234,15 +271,23 @@ export const CATALOGO: readonly Prodotto[] = [
     costi: { produzioneCentesimi: 650, packagingCentesimi: 120 },
     varianti: [],
     taglie: [],
+    claim: 'Compatto. Assorbente. Essenziale.',
     specifiche: [
       { label: 'Dimensioni', valore: '60 × 100 cm' },
-      { label: 'Grammatura', valore: '320 gsm' },
-      { label: 'Composizione', valore: DA_PDF },
-      { label: 'Peso', valore: DA_PDF },
-      { label: 'Lavaggio', valore: DA_PDF },
+      { label: 'Grammatura', valore: '320 g/m²' },
+      { label: 'Composizione', valore: '80% poliestere, 20% poliammide' },
+      { label: 'Lavaggio', valore: 'Lavatrice 30 °C' },
+      { label: 'Colore', valore: 'Nero con bordo Lime Fluo' },
     ],
-    caratteristiche: [],
-    immagini: [],
+    caratteristiche: [
+      { titolo: 'Assorbente', dettaglio: 'Asciugatura rapida.' },
+      { titolo: 'Leggero', dettaglio: 'Facile da trasportare.' },
+      { titolo: 'Morbido', dettaglio: 'Comfort premium.' },
+      { titolo: 'Resistente', dettaglio: 'Durevole nel tempo.' },
+    ],
+    immagini: [
+      { src: '/prodotti/asciugamano.png', alt: 'Asciugamano ØFF nero piegato, con logo ricamato bianco e filetto lime sul bordo' },
+    ],
     targetPreordini: 150,
     descrizioneBreve: 'Trecentoventi grammi al metro quadro. Si sente al primo utilizzo.',
   },
@@ -260,16 +305,23 @@ export const CATALOGO: readonly Prodotto[] = [
     ],
     taglie: [],
     specifiche: [
-      { label: 'Taglia', valore: DA_PDF },
-      { label: 'Composizione', valore: DA_PDF },
-      { label: 'Peso', valore: DA_PDF },
-      { label: 'Chiusura', valore: DA_PDF },
-      { label: 'Visiera', valore: DA_PDF },
+      { label: 'Taglia', valore: 'Unica, regolabile' },
+      { label: 'Chiusura', valore: 'Cinturino regolabile con fibbia' },
+      { label: 'Ventilazione', valore: 'Calotta perforata sui pannelli laterali' },
+      { label: 'Visiera', valore: 'Curva, bordo a contrasto' },
+      { label: 'Composizione', valore: DA_FORNITORE },
+      { label: 'Peso', valore: DA_FORNITORE },
     ],
-    caratteristiche: [],
-    immagini: [],
+    caratteristiche: [
+      { titolo: 'Perforazione laser', dettaglio: 'Fori sui pannelli laterali: aria dove serve.' },
+      { titolo: 'Regolazione precisa', dettaglio: 'Fibbia metallica, non velcro.' },
+      { titolo: 'Bordo a contrasto', dettaglio: 'Profilo cucito sulla visiera.' },
+    ],
+    immagini: [
+      { src: '/prodotti/cappellino.png', alt: 'Cappellino ØFF bianco con logo nero sul fronte, pannello laterale perforato e visiera bordata di nero' },
+    ],
     targetPreordini: 200,
-    descrizioneBreve: 'Perforato su tutta la calotta. Pensato per giocare, non per il dopopartita.',
+    descrizioneBreve: 'Perforato sui laterali. Pensato per giocare, non per il dopopartita.',
   },
 
   /* ── WAITLIST ─────────────────────────────────────────────────────────────
@@ -290,14 +342,21 @@ export const CATALOGO: readonly Prodotto[] = [
     taglie: TAGLIE_CALZE,
     specifiche: [
       { label: 'Contenuto', valore: '2 paia' },
-      { label: 'Altezza', valore: DA_PDF },
-      { label: 'Composizione', valore: DA_PDF },
-      { label: 'Zone rinforzate', valore: DA_PDF },
+      { label: 'Altezza', valore: 'Crew' },
+      { label: 'Colore', valore: 'Bianco con logo nero' },
+      { label: 'Composizione', valore: DA_FORNITORE },
+      { label: 'Grammatura', valore: DA_FORNITORE },
     ],
-    caratteristiche: [],
-    immagini: [],
+    caratteristiche: [
+      { titolo: 'Zone imbottite', dettaglio: 'Spugna su tallone, pianta e collo del piede.' },
+      { titolo: 'Fascia plantare', dettaglio: 'Sostegno elastico a metà piede.' },
+      { titolo: 'Polsino a costine', dettaglio: 'Tiene su senza stringere.' },
+    ],
+    immagini: [
+      { src: '/prodotti/calze.png', alt: 'Due paia di calze ØFF bianche a mezza gamba con logo nero sul polsino e zone imbottite in evidenza' },
+    ],
     targetPreordini: 100,
-    descrizioneBreve: 'Due paia. Rinforzate dove si consumano davvero.',
+    descrizioneBreve: 'Due paia. Imbottite dove si consumano davvero.',
   },
 
   {
@@ -310,13 +369,20 @@ export const CATALOGO: readonly Prodotto[] = [
     varianti: [],
     taglie: TAGLIE_ABBIGLIAMENTO,
     specifiche: [
-      { label: 'Grammatura', valore: DA_PDF },
-      { label: 'Composizione', valore: DA_PDF },
-      { label: 'Vestibilità', valore: DA_PDF },
-      { label: 'Peso', valore: DA_PDF },
+      { label: 'Colore', valore: 'Nero con profili Lime Fluo' },
+      { label: 'Stampa', valore: 'ØFF PADEL sul petto, ØFF sulle maniche' },
+      { label: 'Composizione', valore: DA_FORNITORE },
+      { label: 'Grammatura', valore: DA_FORNITORE },
+      { label: 'Vestibilità', valore: DA_FORNITORE },
     ],
-    caratteristiche: [],
-    immagini: [],
+    caratteristiche: [
+      { titolo: 'Profili lime', dettaglio: 'Cuciture laterali a contrasto su tutta la lunghezza.' },
+      { titolo: 'Grafica laterale', dettaglio: 'Motivo stampato sui fianchi, fronte e retro.' },
+      { titolo: 'Collo interno firmato', dettaglio: 'Nastro ØFF ripetuto all’interno del collo.' },
+    ],
+    immagini: [
+      { src: '/prodotti/tshirt.png', alt: 'T-shirt tecnica ØFF nera vista fronte e retro, con logo bianco sul petto, profili lime e grafica laterale' },
+    ],
     targetPreordini: 120,
     descrizioneBreve: 'Tecnica, non stampata sopra una t-shirt qualsiasi.',
   },
@@ -331,15 +397,23 @@ export const CATALOGO: readonly Prodotto[] = [
     varianti: [],
     taglie: TAGLIE_ABBIGLIAMENTO,
     specifiche: [
-      { label: 'Lunghezza interna', valore: DA_PDF },
-      { label: 'Composizione', valore: DA_PDF },
-      { label: 'Tasche', valore: DA_PDF },
-      { label: 'Peso', valore: DA_PDF },
+      { label: 'Colore', valore: 'Nero con dettagli Lime Fluo' },
+      { label: 'Tasche', valore: '2 laterali con zip, 1 posteriore con zip' },
+      { label: 'Vita', valore: 'Elastica con coulisse' },
+      { label: 'Ventilazione', valore: 'Perforazione laser sui laterali' },
+      { label: 'Composizione', valore: DA_FORNITORE },
+      { label: 'Lunghezza interna', valore: DA_FORNITORE },
     ],
-    caratteristiche: [],
-    immagini: [],
+    caratteristiche: [
+      { titolo: 'Tre tasche con zip', dettaglio: 'Due laterali e una posteriore: la pallina resta dov’è.' },
+      { titolo: 'Coulisse lime', dettaglio: 'Regolazione a vista, in tinta col resto della linea.' },
+      { titolo: 'Perforazione laser', dettaglio: 'Fori sui laterali bassi per far passare l’aria.' },
+    ],
+    immagini: [
+      { src: '/prodotti/pantaloncini.png', alt: 'Pantaloncini ØFF neri visti fronte e retro, con zip e coulisse lime e logo bianco sulla gamba' },
+    ],
     targetPreordini: 100,
-    descrizioneBreve: 'Tasche che tengono la pallina. Sembra ovvio, quasi nessuno lo fa.',
+    descrizioneBreve: 'Tasche con zip che tengono la pallina. Sembra ovvio, quasi nessuno lo fa.',
   },
 
   {
@@ -352,16 +426,26 @@ export const CATALOGO: readonly Prodotto[] = [
     varianti: [],
     taglie: [],
     specifiche: [
-      { label: 'Tessuto', valore: '1680D' },
-      { label: 'Dimensioni', valore: DA_PDF },
-      { label: 'Capacità', valore: DA_PDF },
-      { label: 'Scomparti', valore: DA_PDF },
-      { label: 'Peso', valore: DA_PDF },
+      { label: 'Dimensioni', valore: '60 × 30 × 30 cm' },
+      { label: 'Volume', valore: '54 l' },
+      { label: 'Materiale', valore: 'Poliestere 1680D resistente all’acqua' },
+      { label: 'Colore', valore: 'Nero con dettagli Lime Fluo' },
+      { label: 'Peso', valore: '1,10 kg' },
     ],
-    caratteristiche: [],
-    immagini: [],
+    caratteristiche: [
+      { titolo: 'Scomparto racchette', dettaglio: 'Protezione totale per le tue racchette.' },
+      { titolo: 'Scomparto scarpe', dettaglio: 'Areato e separato per le scarpe.' },
+      { titolo: 'Tasca bottiglia', dettaglio: 'Laterale, accesso rapido e sicuro.' },
+      { titolo: 'Tasche interne', dettaglio: 'Per accessori e oggetti personali.' },
+      { titolo: 'Tracolla regolabile', dettaglio: 'Imbottita e removibile.' },
+      { titolo: 'Manici rinforzati', dettaglio: 'Comfort e resistenza in ogni situazione.' },
+    ],
+    immagini: [
+      { src: '/prodotti/borsa.png', alt: 'Borsa da padel ØFF nera con zip lime, tracolla imbottita e manici rinforzati' },
+    ],
     targetPreordini: 80,
-    descrizioneBreve: 'Millesseicentottanta denari. Il numero che separa una borsa da uno zaino.',
+    descrizioneBreve:
+      'Progettata per chi vive il padel con passione. Scomparto racchette, scomparto scarpe, tasca bottiglia.',
   },
 ] as const;
 

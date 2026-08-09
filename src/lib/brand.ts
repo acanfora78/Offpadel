@@ -22,6 +22,28 @@ export const SIMBOLO_MARCHIO = '™';
  */
 export const TAGLINE = 'PLAY DIFFERENT.';
 
+/**
+ * Palette, campionata dal PDF a 300 dpi.
+ *
+ * Il lime del catalogo ha tinta 66,6° costante su tutte e nove le pagine,
+ * rapporto R/G ≈ 0,905 e saturazione piena. Il valore indicato nel brief
+ * (#C8F02E, tinta 72,4°) è misurabilmente più verde e meno saturo di quello
+ * reale: qui vince la misura sul PDF, che è la fonte.
+ *
+ * Il brand chiama questo colore «Lime Fluo» (scheda della borsa, pagina 8).
+ * Da qui nascono le custom properties CSS: nessun colore scritto a mano nei componenti.
+ */
+export const COLORI = {
+  nero: '#0A0A0A',
+  nero2: '#141414',
+  lime: '#D6EC00',
+  bianco: '#FFFFFF',
+  grigio: '#8A8A8A',
+  linea: 'rgba(255,255,255,.12)',
+  /** Testo su fondo lime. Mai bianco: il lime è chiaro, servirebbe 1,1:1. */
+  suLime: '#111111',
+} as const;
+
 /** Categorie usate nel lockup verticale `ØFF` / `<CATEGORIA>` sulle schede prodotto. */
 export const CATEGORIE = [
   'GRIP',
