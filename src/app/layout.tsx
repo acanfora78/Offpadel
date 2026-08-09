@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import { Saira, Inter, JetBrains_Mono } from 'next/font/google';
 import { NOME_BRAND_ESTESO, SIMBOLO_MARCHIO, TAGLINE, COLORI } from '@/lib/brand';
+import { Intestazione } from '@/components/Intestazione';
+import { PiePagina } from '@/components/PiePagina';
 import './globals.css';
 
 /* Tre famiglie, caricate come font variabili: un file per famiglia invece di
@@ -44,7 +46,23 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="it" className={`${saira.variable} ${inter.variable} ${jetbrains.variable}`}>
-      <body>{children}</body>
+      <body className="flex min-h-dvh flex-col">
+        {/* Salto al contenuto: primo elemento raggiungibile col tab, visibile
+            solo quando ha il focus. Senza, chi naviga da tastiera riattraversa
+            l'intestazione a ogni pagina. */}
+        <a
+          href="#contenuto"
+          className="etichetta sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-lime focus:px-4 focus:py-3 focus:text-su-lime"
+        >
+          Salta al contenuto
+        </a>
+
+        <Intestazione />
+        <main id="contenuto" className="flex-1">
+          {children}
+        </main>
+        <PiePagina />
+      </body>
     </html>
   );
 }

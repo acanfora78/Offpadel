@@ -107,6 +107,30 @@ video {
   }
 }
 
+/**
+ * L'unico movimento orchestrato del sito: la rivelazione del prodotto nella
+ * scheda. Non c'è animazione su nessun altro blocco, e soprattutto non c'è
+ * animazione all'ingresso nel viewport durante lo scroll — è il tic più
+ * riconoscibile dei siti fatti in fretta.
+ *
+ * In CSS puro, senza JavaScript: parte al primo frame, non aspetta l'idratazione
+ * e non lascia il contenuto invisibile se lo script non arriva mai.
+ */
+@keyframes rivelazione {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@utility rivelazione {
+  animation: rivelazione var(--durata-rivelazione) var(--curva) both;
+}
+
 /* ═══════════════════════════════════════════════════════════════════════════
    UTILITÀ DI MARCA
    ═══════════════════════════════════════════════════════════════════════════ */

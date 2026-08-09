@@ -89,6 +89,11 @@ export type Immagine = {
   src: string;
   /** Alt text obbligatorio. Descrittivo, non decorativo. */
   alt: string;
+  /* Dimensioni intrinseche del file. Servono a riservare lo spazio prima che
+     l'immagine arrivi: senza, la pagina salta al caricamento — ed è proprio
+     lo spostamento di layout che il brief vieta. */
+  larghezza: number;
+  altezza: number;
 };
 
 export type Prodotto = {
@@ -164,7 +169,7 @@ export const CATALOGO: readonly Prodotto[] = [
       { titolo: 'Materiale durevole', dettaglio: 'Non si sfalda dopo due sessioni.' },
     ],
     immagini: [
-      { src: '/prodotti/overgrip.png', alt: 'Tre overgrip ØFF neri con logo lime, accanto alla confezione da tre' },
+      { src: '/prodotti/overgrip.png', alt: 'Tre overgrip ØFF neri con logo lime, accanto alla confezione da tre', larghezza: 1174, altezza: 825 },
     ],
     targetPreordini: 300,
     descrizioneBreve:
@@ -195,7 +200,7 @@ export const CATALOGO: readonly Prodotto[] = [
       { titolo: 'Materiale durevole', dettaglio: 'Non si sfalda dopo due sessioni.' },
     ],
     immagini: [
-      { src: '/prodotti/overgrip.png', alt: 'Overgrip ØFF neri con logo lime accanto alla confezione' },
+      { src: '/prodotti/overgrip.png', alt: 'Overgrip ØFF neri con logo lime accanto alla confezione', larghezza: 1174, altezza: 825 },
     ],
     targetPreordini: 150,
     descrizioneBreve: 'Dodici overgrip. Una stagione intera, spedizione inclusa.',
@@ -227,7 +232,7 @@ export const CATALOGO: readonly Prodotto[] = [
       { titolo: 'Logo ricamato', dettaglio: 'Ricamo, non stampa: non si stacca al lavaggio.' },
     ],
     immagini: [
-      { src: '/prodotti/polsini.png', alt: 'Coppia di polsini ØFF in spugna nera, uno con logo ricamato bianco e uno con la scritta Play Different. in lime' },
+      { src: '/prodotti/polsini.png', alt: 'Coppia di polsini ØFF in spugna nera, uno con logo ricamato bianco e uno con la scritta Play Different. in lime', larghezza: 1108, altezza: 889 },
     ],
     targetPreordini: 250,
     descrizioneBreve: 'Coppia di polsini in spugna. Due combinazioni, nessuna neutra.',
@@ -256,7 +261,7 @@ export const CATALOGO: readonly Prodotto[] = [
       { titolo: 'Base antiscivolo', dettaglio: 'Maggiore stabilità su ogni superficie.' },
     ],
     immagini: [
-      { src: '/prodotti/borraccia.png', alt: 'Borraccia ØFF nera da 750 ml con logo grigio e beccuccio push-pull lime' },
+      { src: '/prodotti/borraccia.png', alt: 'Borraccia ØFF nera da 750 ml con logo grigio e beccuccio push-pull lime', larghezza: 760, altezza: 1357 },
     ],
     targetPreordini: 200,
     descrizioneBreve: 'Settecentocinquanta millilitri. Due set senza tornare allo spogliatoio.',
@@ -286,7 +291,7 @@ export const CATALOGO: readonly Prodotto[] = [
       { titolo: 'Resistente', dettaglio: 'Durevole nel tempo.' },
     ],
     immagini: [
-      { src: '/prodotti/asciugamano.png', alt: 'Asciugamano ØFF nero piegato, con logo ricamato bianco e filetto lime sul bordo' },
+      { src: '/prodotti/asciugamano.png', alt: 'Asciugamano ØFF nero piegato, con logo ricamato bianco e filetto lime sul bordo', larghezza: 950, altezza: 987 },
     ],
     targetPreordini: 150,
     descrizioneBreve: 'Trecentoventi grammi al metro quadro. Si sente al primo utilizzo.',
@@ -318,7 +323,7 @@ export const CATALOGO: readonly Prodotto[] = [
       { titolo: 'Bordo a contrasto', dettaglio: 'Profilo cucito sulla visiera.' },
     ],
     immagini: [
-      { src: '/prodotti/cappellino.png', alt: 'Cappellino ØFF bianco con logo nero sul fronte, pannello laterale perforato e visiera bordata di nero' },
+      { src: '/prodotti/cappellino.png', alt: 'Cappellino ØFF bianco con logo nero sul fronte, pannello laterale perforato e visiera bordata di nero', larghezza: 1355, altezza: 959 },
     ],
     targetPreordini: 200,
     descrizioneBreve: 'Perforato sui laterali. Pensato per giocare, non per il dopopartita.',
@@ -353,7 +358,7 @@ export const CATALOGO: readonly Prodotto[] = [
       { titolo: 'Polsino a costine', dettaglio: 'Tiene su senza stringere.' },
     ],
     immagini: [
-      { src: '/prodotti/calze.png', alt: 'Due paia di calze ØFF bianche a mezza gamba con logo nero sul polsino e zone imbottite in evidenza' },
+      { src: '/prodotti/calze.png', alt: 'Due paia di calze ØFF bianche a mezza gamba con logo nero sul polsino e zone imbottite in evidenza', larghezza: 1520, altezza: 872 },
     ],
     targetPreordini: 100,
     descrizioneBreve: 'Due paia. Imbottite dove si consumano davvero.',
@@ -381,7 +386,7 @@ export const CATALOGO: readonly Prodotto[] = [
       { titolo: 'Collo interno firmato', dettaglio: 'Nastro ØFF ripetuto all’interno del collo.' },
     ],
     immagini: [
-      { src: '/prodotti/tshirt.png', alt: 'T-shirt tecnica ØFF nera vista fronte e retro, con logo bianco sul petto, profili lime e grafica laterale' },
+      { src: '/prodotti/tshirt.png', alt: 'T-shirt tecnica ØFF nera vista fronte e retro, con logo bianco sul petto, profili lime e grafica laterale', larghezza: 1554, altezza: 1158 },
     ],
     targetPreordini: 120,
     descrizioneBreve: 'Tecnica, non stampata sopra una t-shirt qualsiasi.',
@@ -410,7 +415,7 @@ export const CATALOGO: readonly Prodotto[] = [
       { titolo: 'Perforazione laser', dettaglio: 'Fori sui laterali bassi per far passare l’aria.' },
     ],
     immagini: [
-      { src: '/prodotti/pantaloncini.png', alt: 'Pantaloncini ØFF neri visti fronte e retro, con zip e coulisse lime e logo bianco sulla gamba' },
+      { src: '/prodotti/pantaloncini.png', alt: 'Pantaloncini ØFF neri visti fronte e retro, con zip e coulisse lime e logo bianco sulla gamba', larghezza: 1554, altezza: 1052 },
     ],
     targetPreordini: 100,
     descrizioneBreve: 'Tasche con zip che tengono la pallina. Sembra ovvio, quasi nessuno lo fa.',
@@ -441,7 +446,7 @@ export const CATALOGO: readonly Prodotto[] = [
       { titolo: 'Manici rinforzati', dettaglio: 'Comfort e resistenza in ogni situazione.' },
     ],
     immagini: [
-      { src: '/prodotti/borsa.png', alt: 'Borsa da padel ØFF nera con zip lime, tracolla imbottita e manici rinforzati' },
+      { src: '/prodotti/borsa.png', alt: 'Borsa da padel ØFF nera con zip lime, tracolla imbottita e manici rinforzati', larghezza: 1112, altezza: 842 },
     ],
     targetPreordini: 80,
     descrizioneBreve:
