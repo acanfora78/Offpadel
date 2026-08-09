@@ -1,0 +1,148 @@
+@import "tailwindcss";
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   ØFF PADEL — design system
+
+   Ogni valore visivo del sito nasce qui. Nessun colore, spaziatura o durata
+   scritti a mano dentro un componente: se un token non esiste, si aggiunge
+   in questo file, non si improvvisa nel markup.
+
+   Il lime è campionato dal PDF a 300 dpi (tinta 66,6°, R/G 0,905, saturazione
+   piena) — non è il valore indicativo del brief, che è più verde.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@theme {
+  /* ── Colore ──────────────────────────────────────────────────────────────
+     Rapporto d'impiego: 70% nero, 22% bianco, 5% grigio, 3% lime.
+     Il lime marca UNA sola azione per schermata. Due elementi lime in vista
+     significano che uno è di troppo. */
+  --color-nero: #0a0a0a;
+  --color-nero-2: #141414;
+  --color-lime: #d6ec00;
+  --color-bianco: #ffffff;
+  --color-grigio: #8a8a8a;
+  --color-linea: rgba(255, 255, 255, 0.12);
+  /* Testo sopra il lime. Mai bianco: darebbe 1,3:1. Questo dà 14,26:1. */
+  --color-su-lime: #111111;
+
+  /* ── Tipografia ──────────────────────────────────────────────────────────
+     Saira per il display: ha l'italico e le larghezze condensate che rimano
+     col logo. Inter per l'interfaccia. JetBrains Mono per tutto ciò che è
+     dato: prezzi, contatori, specifiche, codici di tracking. */
+  --font-display: var(--font-saira), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  /* Firma tipografica del brand: le maiuscole spaziate. Si vede in tutto il PDF. */
+  --tracking-etichetta: 0.16em;
+
+  /* ── Movimento ───────────────────────────────────────────────────────────
+     Un solo momento orchestrato in tutto il sito (la rivelazione del prodotto
+     nella scheda). Tutto il resto è risposta immediata al tocco. */
+  --durata-istantanea: 90ms;
+  --durata-rivelazione: 520ms;
+  --curva: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   BASE
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+html {
+  background: var(--color-nero);
+  /* Il salto della scrollbar è uno spostamento di layout come un altro. */
+  scrollbar-gutter: stable;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-nero);
+  color: var(--color-bianco);
+  font-family: var(--font-sans);
+  font-synthesis-weight: none;
+  -webkit-font-smoothing: antialiased;
+  /* Vincolo primario: 78% del traffico è mobile. Niente scroll orizzontale, mai. */
+  overflow-x: hidden;
+}
+
+/* Il focus deve essere sempre visibile. È l'unico impiego del lime che non
+   conta nel budget del 3%: dura quanto il focus e senza non si naviga. */
+:focus-visible {
+  outline: 2px solid var(--color-lime);
+  outline-offset: 2px;
+  border-radius: 1px;
+}
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+::selection {
+  background: var(--color-lime);
+  color: var(--color-su-lime);
+}
+
+/* Le immagini non devono mai far crescere la pagina in larghezza. */
+img,
+svg,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   MOVIMENTO — rispetto di prefers-reduced-motion
+
+   Con quella preferenza attiva tutto si azzera: nessuna transizione, nessuna
+   animazione, nessuno scroll morbido. Non ridotto: azzerato.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   UTILITÀ DI MARCA
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Etichetta maiuscola spaziata: la firma tipografica del brand. */
+@utility etichetta {
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-etichetta);
+}
+
+/* Dato: prezzi, contatori, misure, codici. Tabulare, così le cifre non ballano. */
+@utility dato {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+/* Filetto hairline. Divide le sezioni e fa "strumento tecnico", non "negozio". */
+@utility filetto {
+  border-color: var(--color-linea);
+}
+
+/* Area tattile minima 44×44 px, indipendente dalla dimensione visiva.
+   Si tocca in piedi, con una mano, aspettando il campo. */
+@utility tattile {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 50% 0 0 50%;
+    min-width: 44px;
+    min-height: 44px;
+    translate: -50% -50%;
+  }
+}
