@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     template: `%s — ${NOME_BRAND_ESTESO}${SIMBOLO_MARCHIO}`,
   },
   description:
-    'Attrezzatura e abbigliamento da padel. Preordine con consegna dichiarata, spedizione sempre inclusa in Italia.',
+    'Attrezzatura e abbigliamento da padel. Disponibile subito, spedizione sempre inclusa in Italia.',
 };
 
 export const viewport: Viewport = {

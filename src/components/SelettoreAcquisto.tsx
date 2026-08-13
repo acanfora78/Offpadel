@@ -5,16 +5,19 @@ import { Bottone } from './Bottone';
 import { formattaPrezzo, type Prodotto } from '@/lib/catalog';
 
 /**
- * Selettore varianti, quantità e azione d'acquisto.
+ * Selettore varianti, taglia, quantità e azione d'acquisto.
  *
- * Le varianti sono `<input type="radio">` veri, visivamente nascosti e vestiti
- * con la label: si ottengono gratis la navigazione con le frecce, l'annuncio
- * come gruppo e il funzionamento senza JavaScript. Un gruppo di `<div>` con
- * `aria-checked` costa più codice e funziona peggio.
+ * Colore e taglia sono `<input type="radio">` veri, visivamente nascosti e
+ * vestiti con la label: si ottengono gratis la navigazione con le frecce,
+ * l'annuncio come gruppo e il funzionamento senza JavaScript. Un gruppo di
+ * `<div>` con `aria-checked` costa più codice e funziona peggio.
  *
- * Il bottone di preordine è disattivato finché non esiste il carrello: arriva
- * nella fase successiva insieme al pagamento. È preferibile un bottone
- * dichiaratamente inattivo a uno che sembra funzionare e non fa nulla.
+ * Pastiglie e non un menù a tendina: le taglie sono etichette corte e su un
+ * telefono si toccano in un gesto invece che in tre.
+ *
+ * Il bottone è disattivato finché non esiste il carrello: arriva nella fase
+ * successiva insieme al pagamento. È preferibile un bottone dichiaratamente
+ * inattivo a uno che sembra funzionare e non fa nulla.
  */
 
 export function SelettoreAcquisto({ prodotto }: { prodotto: Prodotto }) {
@@ -22,54 +25,54 @@ export function SelettoreAcquisto({ prodotto }: { prodotto: Prodotto }) {
   const [variante, setVariante] = useState<string | null>(
     prodotto.varianti[0]?.id ?? null,
   );
+  /* Nessuna taglia preselezionata: sceglierla per conto dell'utente è il modo
+     più diretto per farsi rendere il capo. */
+  const [taglia, setTaglia] = useState<string | null>(null);
   const [quantita, setQuantita] = useState(1);
 
+  const serveTaglia = prodotto.taglie.length > 0;
+  const pronto = !serveTaglia || taglia !== null;
   const totale = prodotto.prezzoCentesimi * quantita;
 
   return (
     <div>
       {prodotto.varianti.length > 0 && (
-        <fieldset className="border-0 p-0">
-          <legend className="etichetta text-grigio">Colore</legend>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {prodotto.varianti.map((v) => {
-              const id = `${idGruppo}-${v.id}`;
-              const scelta = variante === v.id;
-              return (
-                <span key={v.id}>
-                  <input
-                    type="radio"
-                    id={id}
-                    name={`variante-${prodotto.slug}`}
-                    value={v.id}
-                    checked={scelta}
-                    onChange={() => setVariante(v.id)}
-                    className="peer sr-only"
-                  />
-                  <label
-                    htmlFor={id}
-                    className={
-                      'etichetta flex min-h-11 cursor-pointer items-center gap-2.5 border px-3 ' +
-                      'transition-colors duration-[var(--durata-istantanea)] ' +
-                      'peer-focus-visible:outline peer-focus-visible:outline-2 ' +
-                      'peer-focus-visible:outline-offset-2 peer-focus-visible:outline-lime ' +
-                      (scelta
-                        ? 'border-bianco text-bianco'
-                        : 'border-linea text-grigio hover:border-bianco/40')
-                    }
-                  >
-                    <span aria-hidden className="flex size-4 overflow-hidden border filetto">
-                      {v.swatch.map((c, i) => (
-                        <span key={i} className="flex-1" style={{ background: c }} />
-                      ))}
-                    </span>
-                    {v.nome}
-                  </label>
-                </span>
-              );
-            })}
-          </div>
-        </fieldset>
+        <Gruppo legenda="Colore">
+          {prodotto.varianti.map((v) => (
+            <Pastiglia
+              key={v.id}
+              nome={`variante-${prodotto.slug}`}
+              id={`${idGruppo}-c-${v.id}`}
+              valore={v.id}
+              scelta={variante === v.id}
+              onScelta={() => setVariante(v.id)}
+            >
+              <span aria-hidden className="flex size-4 overflow-hidden border filetto">
+                {v.swatch.map((c, i) => (
+                  <span key={i} className="flex-1" style={{ background: c }} />
+                ))}
+              </span>
+              {v.nome}
+            </Pastiglia>
+          ))}
+        </Gruppo>
+      )}
+
+      {serveTaglia && (
+        <Gruppo legenda="Taglia" className={prodotto.varianti.length > 0 ? 'mt-6' : ''}>
+          {prodotto.taglie.map((t) => (
+            <Pastiglia
+              key={t}
+              nome={`taglia-${prodotto.slug}`}
+              id={`${idGruppo}-t-${t}`}
+              valore={t}
+              scelta={taglia === t}
+              onScelta={() => setTaglia(t)}
+            >
+              <span className="dato">{t}</span>
+            </Pastiglia>
+          ))}
+        </Gruppo>
       )}
 
       <div className="mt-6 flex items-end justify-between gap-4">
@@ -107,13 +110,76 @@ export function SelettoreAcquisto({ prodotto }: { prodotto: Prodotto }) {
           un bottone a contorno spento si legge come «non ancora attivo». */}
       <div className="mt-6">
         <Bottone variante="secondario" pieno disabled>
-          Preordina
+          Aggiungi al carrello
         </Bottone>
         <p className="mt-3 text-xs leading-relaxed text-grigio">
-          Carrello e pagamento arrivano nella prossima fase di sviluppo.
+          {serveTaglia && !pronto
+            ? 'Scegli una taglia per continuare.'
+            : 'Carrello e pagamento arrivano nella prossima fase di sviluppo.'}
         </p>
       </div>
     </div>
+  );
+}
+
+function Gruppo({
+  legenda,
+  className = '',
+  children,
+}: {
+  legenda: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <fieldset className={`border-0 p-0 ${className}`}>
+      <legend className="etichetta text-grigio">{legenda}</legend>
+      <div className="mt-3 flex flex-wrap gap-2">{children}</div>
+    </fieldset>
+  );
+}
+
+function Pastiglia({
+  nome,
+  id,
+  valore,
+  scelta,
+  onScelta,
+  children,
+}: {
+  nome: string;
+  id: string;
+  valore: string;
+  scelta: boolean;
+  onScelta: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <span>
+      <input
+        type="radio"
+        id={id}
+        name={nome}
+        value={valore}
+        checked={scelta}
+        onChange={onScelta}
+        className="peer sr-only"
+      />
+      <label
+        htmlFor={id}
+        className={
+          'etichetta flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2.5 border px-3 ' +
+          'transition-colors duration-[var(--durata-istantanea)] ' +
+          'peer-focus-visible:outline peer-focus-visible:outline-2 ' +
+          'peer-focus-visible:outline-offset-2 peer-focus-visible:outline-lime ' +
+          (scelta
+            ? 'border-bianco text-bianco'
+            : 'border-linea text-grigio hover:border-bianco/40')
+        }
+      >
+        {children}
+      </label>
+    </span>
   );
 }
 

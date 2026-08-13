@@ -1,4 +1,4 @@
-CREATE TYPE "public"."stato_ordine" AS ENUM('pending', 'paid', 'in_production', 'shipped', 'refunded', 'cancelled');--> statement-breakpoint
+CREATE TYPE "public"."stato_ordine" AS ENUM('pending', 'paid', 'in_preparazione', 'shipped', 'refunded', 'cancelled');--> statement-breakpoint
 CREATE TABLE "orders" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"stripe_session_id" text NOT NULL,
@@ -16,12 +16,6 @@ CREATE TABLE "orders" (
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "orders_stripe_session_id_unique" UNIQUE("stripe_session_id")
-);
---> statement-breakpoint
-CREATE TABLE "preorder_counters" (
-	"product_slug" text PRIMARY KEY NOT NULL,
-	"target" integer NOT NULL,
-	"current" integer DEFAULT 0 NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "waitlist" (

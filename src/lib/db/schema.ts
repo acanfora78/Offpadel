@@ -1,15 +1,15 @@
 /**
  * ØFF PADEL — schema del database.
  *
- * Quattro tabelle. Non di più: ogni tabella in più è tempo sottratto ai 60 ordini.
+ * Tre tabelle. Non di più: ogni tabella in più è tempo sottratto ai 60 ordini.
  *
- * Due invarianti da non violare mai, perché sono il punto in cui questi
- * progetti muoiono:
+ * La tabella dei contatori di preordine è stata rimossa insieme al preordine:
+ * con la merce a magazzino non c'è nulla da contare verso un obiettivo, e le
+ * unità vendute per prodotto si ricavano già da `orders.items`.
  *
- *   1. `preorder_counters.current` si aggiorna SOLO dal webhook Stripe.
- *      Mai dal client, mai dalla pagina di successo.
- *   2. `webhook_events` esiste per l'idempotenza. Stripe ritenta lo stesso
- *      evento fino a 3 giorni: senza questa tabella gli ordini si contano due volte.
+ * L'invariante da non violare mai, perché è il punto in cui questi progetti
+ * muoiono: `webhook_events` esiste per l'idempotenza. Stripe ritenta lo stesso
+ * evento fino a 3 giorni, e senza questa tabella gli ordini si contano due volte.
  */
 
 import {
@@ -48,6 +48,8 @@ export type Indirizzo = {
 export type RigaOrdine = {
   slug: string;
   variante: string | null;
+  /** Null per i prodotti senza taglia. Obbligatoria per l'abbigliamento. */
+  taglia: string | null;
   qty: number;
   prezzoUnitarioCentesimi: number;
 };
@@ -56,10 +58,17 @@ export type RigaOrdine = {
    TABELLE
    ═══════════════════════════════════════════════════════════════════════════ */
 
+/**
+ * Ciclo di vita dell'ordine.
+ *
+ * `in_preparazione` ha preso il posto di `in_production`: con la merce a
+ * magazzino non si produce nulla dopo l'ordine, si prepara la spedizione.
+ * È lo stato che fa partire la seconda email transazionale.
+ */
 export const statoOrdine = pgEnum('stato_ordine', [
   'pending',
   'paid',
-  'in_production',
+  'in_preparazione',
   'shipped',
   'refunded',
   'cancelled',
@@ -124,14 +133,6 @@ export const waitlist = pgTable(
   ],
 );
 
-export const preorderCounters = pgTable('preorder_counters', {
-  productSlug: text('product_slug').primaryKey(),
-  target: integer('target').notNull(),
-  /* SOLO il webhook scrive qui. Incrementa su checkout.session.completed,
-     decrementa su charge.refunded. */
-  current: integer('current').notNull().default(0),
-});
-
 export const webhookEvents = pgTable('webhook_events', {
   /* La chiave primaria È il meccanismo di idempotenza: l'insert fallisce
      al secondo tentativo, e quello è il segnale per non riprocessare. */
@@ -147,5 +148,4 @@ export const webhookEvents = pgTable('webhook_events', {
 export type Ordine = typeof orders.$inferSelect;
 export type NuovoOrdine = typeof orders.$inferInsert;
 export type IscrizioneListaAttesa = typeof waitlist.$inferSelect;
-export type ContatorePreordine = typeof preorderCounters.$inferSelect;
 export type StatoOrdine = (typeof statoOrdine.enumValues)[number];

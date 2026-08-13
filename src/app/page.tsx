@@ -2,13 +2,12 @@ import { Logo } from '@/components/Logo';
 import { Bottone } from '@/components/Bottone';
 import { CartaProdotto } from '@/components/CartaProdotto';
 import { TAGLINE } from '@/lib/brand';
-import { leggiContatori } from '@/lib/preordini';
 import {
   CATALOGO,
-  formattaDataConsegna,
+  prodottiPerStato,
+  terminiConsegna,
   formattaPrezzo,
   ORDINE_MINIMO_CENTESIMI,
-  GIORNI_CONSEGNA_PREORDINE,
   IMMAGINI_SONO_RENDER,
 } from '@/lib/catalog';
 
@@ -21,10 +20,9 @@ import {
  * niente popup, niente rotella sconto.
  */
 
-export default async function Home() {
-  const contatori = await leggiContatori();
-  const preordini = CATALOGO.filter((p) => p.stato === 'preorder');
-  const attesa = CATALOGO.filter((p) => p.stato === 'waitlist');
+export default function Home() {
+  const disponibili = prodottiPerStato('disponibile');
+  const attesa = prodottiPerStato('waitlist');
 
   return (
     <>
@@ -35,19 +33,19 @@ export default async function Home() {
         <p className="etichetta mt-8 text-grigio">{TAGLINE}</p>
 
         <h1 className="font-display mt-8 max-w-2xl text-3xl font-bold italic leading-[1.05] sm:text-5xl">
-          Attrezzatura da padel in preordine.
+          Attrezzatura da padel, pronta a partire.
         </h1>
 
         <p className="mt-6 max-w-prose text-sm leading-relaxed text-grigio sm:text-base">
-          Produciamo dopo aver raccolto gli ordini: nessun magazzino, nessun
-          ricarico per l’invenduto. Paghi oggi, ricevi entro{' '}
-          <span className="dato text-bianco">{GIORNI_CONSEGNA_PREORDINE} giorni</span>.
+          Tutto quello che vedi è a magazzino e parte entro{' '}
+          <span className="dato text-bianco">{terminiConsegna()}</span>. Diciamo
+          quanto costa produrre ogni pezzo, su ogni scheda.
         </p>
 
         <dl className="dato mt-10 grid max-w-lg grid-cols-1 gap-px border filetto bg-linea sm:grid-cols-2">
           <div className="bg-nero p-4">
-            <dt className="etichetta text-grigio">Consegna dichiarata</dt>
-            <dd className="mt-1 text-sm text-bianco">{formattaDataConsegna()}</dd>
+            <dt className="etichetta text-grigio">Consegna</dt>
+            <dd className="mt-1 text-sm text-bianco">{terminiConsegna()}</dd>
           </div>
           <div className="bg-nero p-4">
             <dt className="etichetta text-grigio">Spedizione</dt>
@@ -67,38 +65,42 @@ export default async function Home() {
       {/* ── Catalogo ─────────────────────────────────────────────────────── */}
       <section id="catalogo" className="border-t filetto">
         <div className="mx-auto max-w-5xl px-5 py-12 sm:px-8 sm:py-16">
-          <h2 className="etichetta text-bianco">Preordine</h2>
+          <h2 className="etichetta text-bianco">Catalogo</h2>
           <p className="mt-2 max-w-prose text-sm text-grigio">
-            Si paga adesso. Consegna entro {GIORNI_CONSEGNA_PREORDINE} giorni.
+            {CATALOGO.length} prodotti. Spedizione inclusa in tutta Italia.
           </p>
         </div>
 
         <Griglia>
-          {preordini.map((p) => (
+          {disponibili.map((p) => (
             <li key={p.slug}>
-              <CartaProdotto prodotto={p} contatore={contatori[p.slug]} />
+              <CartaProdotto prodotto={p} />
             </li>
           ))}
         </Griglia>
       </section>
 
-      <section className="border-t filetto">
-        <div className="mx-auto max-w-5xl px-5 py-12 sm:px-8 sm:py-16">
-          <h2 className="etichetta text-bianco">Lista d’attesa</h2>
-          <p className="mt-2 max-w-prose text-sm text-grigio">
-            Non ancora in produzione. Lascia la tua email e la taglia: decidiamo
-            cosa produrre col secondo ordine guardando queste richieste.
-          </p>
-        </div>
+      {/* Compare da sola quando un prodotto passa in lista d'attesa: oggi è
+          vuota, e una sezione vuota non deve occupare spazio. */}
+      {attesa.length > 0 && (
+        <section className="border-t filetto">
+          <div className="mx-auto max-w-5xl px-5 py-12 sm:px-8 sm:py-16">
+            <h2 className="etichetta text-bianco">Lista d’attesa</h2>
+            <p className="mt-2 max-w-prose text-sm text-grigio">
+              Non ancora disponibili. Lascia la tua email e ti avvisiamo appena
+              tornano.
+            </p>
+          </div>
 
-        <Griglia>
-          {attesa.map((p) => (
-            <li key={p.slug}>
-              <CartaProdotto prodotto={p} contatore={contatori[p.slug]} />
-            </li>
-          ))}
-        </Griglia>
-      </section>
+          <Griglia>
+            {attesa.map((p) => (
+              <li key={p.slug}>
+                <CartaProdotto prodotto={p} />
+              </li>
+            ))}
+          </Griglia>
+        </section>
+      )}
 
       {/* Dichiarazione sui render. Un cliente che riceve un prodotto diverso
           dall'immagine ha diritto al rimborso: dirlo prima costa meno. */}
@@ -107,7 +109,7 @@ export default async function Home() {
           <div className="mx-auto max-w-5xl px-5 py-10 sm:px-8">
             <p className="max-w-prose text-xs leading-relaxed text-grigio">
               Le immagini di questo catalogo sono render di produzione, non
-              fotografie. Le sostituiremo con foto dei campioni reali appena
+              fotografie. Le sostituiremo con foto dei prodotti reali appena
               disponibili.
             </p>
           </div>

@@ -10,7 +10,7 @@ import type { Prodotto } from '@/lib/catalog';
 /**
  * Modulo di iscrizione alla lista d'attesa.
  *
- * È l'unica cosa che cambia rispetto a una scheda in preordine: stesso posto,
+ * È l'unica cosa che cambia rispetto a una scheda acquistabile: stesso posto,
  * stessa importanza, stesso peso visivo del bottone d'acquisto.
  *
  * Funziona anche senza JavaScript: è un `<form>` vero collegato a una azione
@@ -64,8 +64,8 @@ export function ModuloListaAttesa({ prodotto }: { prodotto: Prodotto }) {
 
       <p className="etichetta text-bianco">Avvisami quando esce</p>
       <p className="mt-2 text-sm leading-relaxed text-grigio">
-        Nessun pagamento adesso. Le richieste su questo prodotto decidono se
-        entra nel secondo ordine di produzione.
+        Nessun pagamento adesso. Ti scriviamo appena il prodotto torna
+        disponibile.
       </p>
 
       <div className="mt-5 flex flex-col gap-4">

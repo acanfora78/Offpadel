@@ -11,7 +11,7 @@ import type { EsitoListaAttesa } from '@/lib/lista-attesa';
  * e una taglia, e qui si verifica che lo slug esista, che il prodotto sia
  * davvero in stato `waitlist` e che la taglia sia una di quelle previste dal
  * catalogo. Senza questi tre controlli chiunque può riempire la tabella con cui
- * decidiamo cosa produrre, che è esattamente il dato che non vogliamo sporcare.
+ * decidiamo cosa riordinare, che è esattamente il dato che non vogliamo sporcare.
  */
 
 /* Volutamente permissiva: il compito è scartare i refusi evidenti, non
@@ -97,6 +97,6 @@ export async function iscriviListaAttesa(
   return {
     tentativo,
     stato: 'ok',
-    messaggio: 'Ci siamo. Ti scriviamo appena entra in produzione.',
+    messaggio: 'Ci siamo. Ti scriviamo appena torna disponibile.',
   };
 }

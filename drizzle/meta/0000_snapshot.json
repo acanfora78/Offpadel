@@ -1,5 +1,5 @@
 {
-  "id": "e95945c9-d2e1-486e-b0d4-a3fef6286baf",
+  "id": "e5afc249-f58e-433c-b634-032048f25fff",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -142,38 +142,6 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.preorder_counters": {
-      "name": "preorder_counters",
-      "schema": "",
-      "columns": {
-        "product_slug": {
-          "name": "product_slug",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "target": {
-          "name": "target",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "current": {
-          "name": "current",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 0
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
     "public.waitlist": {
       "name": "waitlist",
       "schema": "",
@@ -281,7 +249,7 @@
       "values": [
         "pending",
         "paid",
-        "in_production",
+        "in_preparazione",
         "shipped",
         "refunded",
         "cancelled"

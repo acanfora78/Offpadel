@@ -26,8 +26,16 @@ export const ORDINE_MINIMO_CENTESIMI = 2490;
 /** Spedizione: sempre gratuita per il cliente. Questo è il costo REALE, a nostro carico. */
 export const SPEDIZIONE_COSTO_REALE_CENTESIMI = 490;
 
-/** Termine di consegna dichiarato per i preordini. Obbligo di legge: va mostrato ovunque. */
-export const GIORNI_CONSEGNA_PREORDINE = 90;
+/**
+ * Termine di consegna dichiarato. Obbligo di legge: va mostrato in scheda,
+ * carrello, checkout ed email di conferma.
+ *
+ * Merce a magazzino, quindi giorni lavorativi dalla conferma dell'ordine.
+ * Valori da confermare col corriere: sono la promessa su cui il cliente ha
+ * diritto di contare, non una stima di marketing.
+ */
+export const GIORNI_CONSEGNA_MIN = 2;
+export const GIORNI_CONSEGNA_MAX = 5;
 
 /**
  * Commissioni di pagamento, tasso blended su card / PayPal / Klarna.
@@ -50,14 +58,18 @@ export const IMMAGINI_SONO_RENDER = true;
 
 /**
  * Lo stato è il cuore dell'architettura.
- *   preorder → si paga subito, consegna a 90 giorni
- *   waitlist → nessun pagamento, si raccoglie email + taglia
+ *   disponibile → a magazzino, si acquista e si spedisce subito
+ *   waitlist    → nessun pagamento, si raccoglie email + taglia
  *
  * NON è un'unione discriminata con campi diversi per stato: la forma del prodotto
  * è identica nei due casi. Così cambiare `stato` in questo file cambia il
  * comportamento della scheda senza toccare altro — che è il requisito.
+ *
+ * `waitlist` resta supportato pur non essendo usato da nessun prodotto al
+ * momento: serve per i prodotti futuri e per quelli esauriti, e il codice è
+ * già scritto e provato. Basta cambiare una riga qui per riattivarlo.
  */
-export type StatoProdotto = 'preorder' | 'waitlist';
+export type StatoProdotto = 'disponibile' | 'waitlist';
 
 /** Variante di colore. `id` finisce nel carrello e nell'ordine: non cambiarlo dopo il lancio. */
 export type Variante = {
@@ -102,7 +114,7 @@ export type Prodotto = {
   /** Seconda riga del lockup verticale sulla scheda: `ØFF` sopra, questa sotto. */
   categoria: Categoria;
   stato: StatoProdotto;
-  /** Per i `waitlist` è il prezzo indicativo: la scheda deve dichiararlo come tale. */
+  /** Prezzo finale, netto. Regime forfettario: nessuna IVA, nessuna dicitura IVA. */
   prezzoCentesimi: number;
   /** `null` quando i costi non sono ancora definiti (prodotti non ancora quotati). */
   costi: Costi | null;
@@ -112,8 +124,6 @@ export type Prodotto = {
   specifiche: Specifica[];
   caratteristiche: Caratteristica[];
   immagini: Immagine[];
-  /** Obiettivo del contatore preordini: `147 / 300 PRENOTATI`. */
-  targetPreordini: number;
   descrizioneBreve: string;
   /** Claim del PDF, dove esiste. Sottotitolo della scheda. */
   claim?: string;
@@ -143,13 +153,11 @@ const DA_FORNITORE = 'DA_FORNITORE';
    ═══════════════════════════════════════════════════════════════════════════ */
 
 export const CATALOGO: readonly Prodotto[] = [
-  /* ── PREORDER ─────────────────────────────────────────────────────────── */
-
   {
     slug: 'overgrip-3',
     nome: 'Overgrip 3-pack',
     categoria: 'GRIP',
-    stato: 'preorder',
+    stato: 'disponibile',
     prezzoCentesimi: 790,
     costi: { produzioneCentesimi: 120, packagingCentesimi: 62 },
     varianti: [],
@@ -171,7 +179,6 @@ export const CATALOGO: readonly Prodotto[] = [
     immagini: [
       { src: '/prodotti/overgrip.png', alt: 'Tre overgrip ØFF neri con logo lime, accanto alla confezione da tre', larghezza: 1174, altezza: 825 },
     ],
-    targetPreordini: 300,
     descrizioneBreve:
       'Tre overgrip. Il ricambio che cambia la partita più di qualsiasi racchetta nuova.',
   },
@@ -180,7 +187,7 @@ export const CATALOGO: readonly Prodotto[] = [
     slug: 'overgrip-12',
     nome: 'Overgrip 12-pack',
     categoria: 'GRIP',
-    stato: 'preorder',
+    stato: 'disponibile',
     prezzoCentesimi: 2490,
     costi: { produzioneCentesimi: 430, packagingCentesimi: 110 },
     varianti: [],
@@ -202,7 +209,6 @@ export const CATALOGO: readonly Prodotto[] = [
     immagini: [
       { src: '/prodotti/overgrip.png', alt: 'Overgrip ØFF neri con logo lime accanto alla confezione', larghezza: 1174, altezza: 825 },
     ],
-    targetPreordini: 150,
     descrizioneBreve: 'Dodici overgrip. Una stagione intera, spedizione inclusa.',
   },
 
@@ -210,7 +216,7 @@ export const CATALOGO: readonly Prodotto[] = [
     slug: 'polsini',
     nome: 'Polsini (coppia)',
     categoria: 'WRISTBANDS',
-    stato: 'preorder',
+    stato: 'disponibile',
     prezzoCentesimi: 990,
     costi: { produzioneCentesimi: 170, packagingCentesimi: 62 },
     varianti: [
@@ -234,7 +240,6 @@ export const CATALOGO: readonly Prodotto[] = [
     immagini: [
       { src: '/prodotti/polsini.png', alt: 'Coppia di polsini ØFF in spugna nera, uno con logo ricamato bianco e uno con la scritta Play Different. in lime', larghezza: 1108, altezza: 889 },
     ],
-    targetPreordini: 250,
     descrizioneBreve: 'Coppia di polsini in spugna. Due combinazioni, nessuna neutra.',
   },
 
@@ -242,7 +247,7 @@ export const CATALOGO: readonly Prodotto[] = [
     slug: 'borraccia',
     nome: 'Borraccia 750 ml',
     categoria: 'WATER BOTTLE',
-    stato: 'preorder',
+    stato: 'disponibile',
     prezzoCentesimi: 1390,
     costi: { produzioneCentesimi: 350, packagingCentesimi: 140 },
     varianti: [],
@@ -263,7 +268,6 @@ export const CATALOGO: readonly Prodotto[] = [
     immagini: [
       { src: '/prodotti/borraccia.png', alt: 'Borraccia ØFF nera da 750 ml con logo grigio e beccuccio push-pull lime', larghezza: 760, altezza: 1357 },
     ],
-    targetPreordini: 200,
     descrizioneBreve: 'Settecentocinquanta millilitri. Due set senza tornare allo spogliatoio.',
   },
 
@@ -271,7 +275,7 @@ export const CATALOGO: readonly Prodotto[] = [
     slug: 'asciugamano',
     nome: 'Asciugamano 60×100',
     categoria: 'TOWEL',
-    stato: 'preorder',
+    stato: 'disponibile',
     prezzoCentesimi: 2190,
     costi: { produzioneCentesimi: 650, packagingCentesimi: 120 },
     varianti: [],
@@ -293,7 +297,6 @@ export const CATALOGO: readonly Prodotto[] = [
     immagini: [
       { src: '/prodotti/asciugamano.png', alt: 'Asciugamano ØFF nero piegato, con logo ricamato bianco e filetto lime sul bordo', larghezza: 950, altezza: 987 },
     ],
-    targetPreordini: 150,
     descrizioneBreve: 'Trecentoventi grammi al metro quadro. Si sente al primo utilizzo.',
   },
 
@@ -301,7 +304,7 @@ export const CATALOGO: readonly Prodotto[] = [
     slug: 'cappellino',
     nome: 'Cappellino perforato',
     categoria: 'CAP',
-    stato: 'preorder',
+    stato: 'disponibile',
     prezzoCentesimi: 2290,
     costi: { produzioneCentesimi: 580, packagingCentesimi: 130 },
     varianti: [
@@ -325,22 +328,22 @@ export const CATALOGO: readonly Prodotto[] = [
     immagini: [
       { src: '/prodotti/cappellino.png', alt: 'Cappellino ØFF bianco con logo nero sul fronte, pannello laterale perforato e visiera bordata di nero', larghezza: 1355, altezza: 959 },
     ],
-    targetPreordini: 200,
     descrizioneBreve: 'Perforato sui laterali. Pensato per giocare, non per il dopopartita.',
   },
 
-  /* ── WAITLIST ─────────────────────────────────────────────────────────────
-     Stessa dignità dei preorder nel catalogo: cambia solo il modulo in fondo
-     alla scheda. Servono a decidere cosa produrre nel secondo ordine.
-     I costi non sono ancora quotati: `costi: null` → il blocco di trasparenza
-     non viene mostrato finché non lo sono. Mai numeri finti in quel blocco.
+  /* ── Abbigliamento ────────────────────────────────────────────────────────
+     Erano in lista d'attesa e ora sono a magazzino come tutto il resto.
+     `costi: null`: non sono ancora quotati, quindi su queste quattro schede il
+     blocco di trasparenza non compare. Non è una svista ed è reversibile in un
+     minuto — servono i costi di produzione e packaging reali. Mai numeri finti
+     in quel blocco: è il pilastro su cui il brand chiede fiducia.
      ──────────────────────────────────────────────────────────────────────── */
 
   {
     slug: 'calze',
     nome: 'Calze performance 2-pack',
     categoria: 'SOCKS',
-    stato: 'waitlist',
+    stato: 'disponibile',
     prezzoCentesimi: 1590,
     costi: null,
     varianti: [],
@@ -360,7 +363,6 @@ export const CATALOGO: readonly Prodotto[] = [
     immagini: [
       { src: '/prodotti/calze.png', alt: 'Due paia di calze ØFF bianche a mezza gamba con logo nero sul polsino e zone imbottite in evidenza', larghezza: 1520, altezza: 872 },
     ],
-    targetPreordini: 100,
     descrizioneBreve: 'Due paia. Imbottite dove si consumano davvero.',
   },
 
@@ -368,7 +370,7 @@ export const CATALOGO: readonly Prodotto[] = [
     slug: 'tshirt',
     nome: 'T-shirt tecnica',
     categoria: 'TEE',
-    stato: 'waitlist',
+    stato: 'disponibile',
     prezzoCentesimi: 3990,
     costi: null,
     varianti: [],
@@ -388,7 +390,6 @@ export const CATALOGO: readonly Prodotto[] = [
     immagini: [
       { src: '/prodotti/tshirt.png', alt: 'T-shirt tecnica ØFF nera vista fronte e retro, con logo bianco sul petto, profili lime e grafica laterale', larghezza: 1554, altezza: 1158 },
     ],
-    targetPreordini: 120,
     descrizioneBreve: 'Tecnica, non stampata sopra una t-shirt qualsiasi.',
   },
 
@@ -396,7 +397,7 @@ export const CATALOGO: readonly Prodotto[] = [
     slug: 'pantaloncini',
     nome: 'Pantaloncini',
     categoria: 'SHORTS',
-    stato: 'waitlist',
+    stato: 'disponibile',
     prezzoCentesimi: 4490,
     costi: null,
     varianti: [],
@@ -417,7 +418,6 @@ export const CATALOGO: readonly Prodotto[] = [
     immagini: [
       { src: '/prodotti/pantaloncini.png', alt: 'Pantaloncini ØFF neri visti fronte e retro, con zip e coulisse lime e logo bianco sulla gamba', larghezza: 1554, altezza: 1052 },
     ],
-    targetPreordini: 100,
     descrizioneBreve: 'Tasche con zip che tengono la pallina. Sembra ovvio, quasi nessuno lo fa.',
   },
 
@@ -425,7 +425,7 @@ export const CATALOGO: readonly Prodotto[] = [
     slug: 'borsa',
     nome: 'Borsa 1680D',
     categoria: 'PADEL BAG',
-    stato: 'waitlist',
+    stato: 'disponibile',
     prezzoCentesimi: 7990,
     costi: null,
     varianti: [],
@@ -448,7 +448,6 @@ export const CATALOGO: readonly Prodotto[] = [
     immagini: [
       { src: '/prodotti/borsa.png', alt: 'Borsa da padel ØFF nera con zip lime, tracolla imbottita e manici rinforzati', larghezza: 1112, altezza: 842 },
     ],
-    targetPreordini: 80,
     descrizioneBreve:
       'Progettata per chi vive il padel con passione. Scomparto racchette, scomparto scarpe, tasca bottiglia.',
   },
@@ -480,6 +479,18 @@ export function prodottiPerStato(stato: StatoProdotto): Prodotto[] {
 export function varianteValida(prodotto: Prodotto, varianteId: string | null): boolean {
   if (prodotto.varianti.length === 0) return varianteId === null;
   return prodotto.varianti.some((v) => v.id === varianteId);
+}
+
+/**
+ * Stessa severità per la taglia.
+ *
+ * Serve dal momento in cui l'abbigliamento è acquistabile: un ordine di una
+ * t-shirt senza taglia, o con una taglia inventata dal client, è un ordine che
+ * non si può spedire.
+ */
+export function tagliaValida(prodotto: Prodotto, taglia: string | null): boolean {
+  if (prodotto.taglie.length === 0) return taglia === null;
+  return taglia !== null && prodotto.taglie.includes(taglia);
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -539,14 +550,26 @@ export function mancanteAlMinimo(totaleCentesimi: number): number {
   return Math.max(0, ORDINE_MINIMO_CENTESIMI - totaleCentesimi);
 }
 
+/** Termine di consegna come testo. `2–5 giorni lavorativi`. */
+export function terminiConsegna(): string {
+  return `${GIORNI_CONSEGNA_MIN}–${GIORNI_CONSEGNA_MAX} giorni lavorativi`;
+}
+
 /**
- * Data di consegna dichiarata. Obbligo di legge italiano:
- * va mostrata in scheda, carrello, checkout ed email di conferma.
- * Calcolata dal momento dell'ordine, non da una costante scritta a mano.
+ * Data entro cui la consegna è promessa, contando solo i giorni lavorativi.
+ *
+ * Serve all'ordine: la promessa va congelata al momento dell'acquisto, perché
+ * è quella su cui il cliente ha diritto di contare — non quella che
+ * risulterebbe ricalcolando fra un mese.
  */
 export function dataConsegnaDichiarata(da: Date = new Date()): Date {
   const d = new Date(da);
-  d.setDate(d.getDate() + GIORNI_CONSEGNA_PREORDINE);
+  let restanti = GIORNI_CONSEGNA_MAX;
+  while (restanti > 0) {
+    d.setDate(d.getDate() + 1);
+    const giorno = d.getDay();
+    if (giorno !== 0 && giorno !== 6) restanti -= 1;
+  }
   return d;
 }
 

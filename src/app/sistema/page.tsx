@@ -3,7 +3,6 @@ import { Bottone } from '@/components/Bottone';
 import { Campo } from '@/components/Campo';
 import { TabellaDati } from '@/components/TabellaDati';
 import { ScomposizionePrezzo } from '@/components/ScomposizionePrezzo';
-import { ContatorePreordini } from '@/components/ContatorePreordini';
 import { COLORI, TAGLINE } from '@/lib/brand';
 import { contrastoArrotondato, superaAA } from '@/lib/contrasto';
 import { richiediProdotto, formattaPrezzo } from '@/lib/catalog';
@@ -56,10 +55,6 @@ export default function PaginaDesignSystem() {
 
       <Sezione titolo="Scomposizione del prezzo" nota="Il blocco che vale più di tutti">
         <ScomposizionePrezzo prodotto={overgrip} />
-      </Sezione>
-
-      <Sezione titolo="Contatore preordini" nota="Dato vero, non scarsità finta">
-        <ContatorePreordini current={147} target={overgrip.targetPreordini} />
       </Sezione>
 
     </div>
@@ -223,7 +218,7 @@ function Bottoni() {
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-center gap-3">
-        <Bottone variante="primario">Preordina</Bottone>
+        <Bottone variante="primario">Aggiungi al carrello</Bottone>
         <Bottone variante="secondario">Continua</Bottone>
         <Bottone variante="fantasma">Annulla</Bottone>
       </div>

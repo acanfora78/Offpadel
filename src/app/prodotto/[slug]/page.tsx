@@ -4,17 +4,14 @@ import { notFound } from 'next/navigation';
 import { Logo } from '@/components/Logo';
 import { TabellaDati } from '@/components/TabellaDati';
 import { ScomposizionePrezzo } from '@/components/ScomposizionePrezzo';
-import { ContatorePreordini } from '@/components/ContatorePreordini';
 import { SelettoreAcquisto } from '@/components/SelettoreAcquisto';
 import { ModuloListaAttesa } from '@/components/ModuloListaAttesa';
-import { leggiContatore } from '@/lib/preordini';
 import {
   CATALOGO,
   prodottoPerSlug,
   formattaPrezzo,
-  formattaDataConsegna,
+  terminiConsegna,
   ORDINE_MINIMO_CENTESIMI,
-  GIORNI_CONSEGNA_PREORDINE,
   IMMAGINI_SONO_RENDER,
 } from '@/lib/catalog';
 
@@ -22,9 +19,9 @@ import {
  * Scheda prodotto.
  *
  * Tutto ciò che cambia fra i due stati passa da `prodotto.stato`: il blocco
- * d'acquisto diventa il modulo di lista d'attesa, il prezzo diventa indicativo,
- * il contatore sparisce. Nient'altro. Spostare uno slug da `preorder` a
- * `waitlist` in `catalog.ts` cambia questa pagina senza toccare una riga qui.
+ * d'acquisto diventa il modulo di lista d'attesa e il termine di consegna
+ * sparisce. Nient'altro. Spostare uno slug da `disponibile` a `waitlist` in
+ * `catalog.ts` cambia questa pagina senza toccare una riga qui.
  *
  * È anche l'unico punto del sito con un movimento orchestrato: la rivelazione
  * in ingresso. Nessun altro blocco si anima, e niente si anima allo scroll.
@@ -53,8 +50,7 @@ export default async function PaginaProdotto({
   const prodotto = prodottoPerSlug(slug);
   if (!prodotto) notFound();
 
-  const preordine = prodotto.stato === 'preorder';
-  const contatore = await leggiContatore(prodotto);
+  const acquistabile = prodotto.stato === 'disponibile';
   const immagine = prodotto.immagini[0];
 
   return (
@@ -104,11 +100,6 @@ export default async function PaginaProdotto({
 
           <p className="dato mt-6 text-2xl text-bianco">
             {formattaPrezzo(prodotto.prezzoCentesimi)}
-            {!preordine && (
-              <span className="etichetta ml-3 align-middle text-grigio">
-                prezzo indicativo
-              </span>
-            )}
           </p>
 
           <p className="mt-5 max-w-prose text-sm leading-relaxed text-grigio">
@@ -117,11 +108,11 @@ export default async function PaginaProdotto({
 
           {/* Obbligo di legge: il termine di consegna va dichiarato in scheda.
               Compare anche nel carrello, nel checkout e nell'email di conferma. */}
-          {preordine && (
+          {acquistabile && (
             <dl className="dato mt-8 grid grid-cols-1 gap-px border filetto bg-linea sm:grid-cols-2">
               <div className="bg-nero p-3">
-                <dt className="etichetta text-grigio">Consegna entro</dt>
-                <dd className="mt-1 text-sm text-bianco">{formattaDataConsegna()}</dd>
+                <dt className="etichetta text-grigio">Consegna</dt>
+                <dd className="mt-1 text-sm text-bianco">{terminiConsegna()}</dd>
               </div>
               <div className="bg-nero p-3">
                 <dt className="etichetta text-grigio">Spedizione</dt>
@@ -132,16 +123,8 @@ export default async function PaginaProdotto({
             </dl>
           )}
 
-          {preordine && (
-            <ContatorePreordini
-              current={contatore.current}
-              target={contatore.target}
-              className="mt-8"
-            />
-          )}
-
           <div className="mt-8">
-            {preordine ? (
+            {acquistabile ? (
               <SelettoreAcquisto prodotto={prodotto} />
             ) : (
               <ModuloListaAttesa prodotto={prodotto} />
@@ -182,12 +165,11 @@ export default async function PaginaProdotto({
         </div>
       </div>
 
-      {preordine && (
+      {acquistabile && (
         <p className="mt-12 max-w-prose text-xs leading-relaxed text-grigio">
-          Preordine: il pagamento avviene subito e la produzione parte dopo la
-          raccolta degli ordini. La consegna è dichiarata entro{' '}
-          {GIORNI_CONSEGNA_PREORDINE} giorni dall’ordine. Hai 14 giorni di diritto
-          di recesso dalla consegna.
+          Prodotto disponibile a magazzino: spedizione entro {terminiConsegna()}{' '}
+          dalla conferma dell’ordine. Hai 14 giorni di diritto di recesso dalla
+          consegna.
         </p>
       )}
     </article>
