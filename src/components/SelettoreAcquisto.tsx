@@ -1,7 +1,9 @@
 'use client';
 
 import { useId, useState } from 'react';
+import Link from 'next/link';
 import { Bottone } from './Bottone';
+import { aggiungi } from '@/lib/carrello';
 import { formattaPrezzo, type Prodotto } from '@/lib/catalog';
 
 /**
@@ -15,9 +17,9 @@ import { formattaPrezzo, type Prodotto } from '@/lib/catalog';
  * Pastiglie e non un menù a tendina: le taglie sono etichette corte e su un
  * telefono si toccano in un gesto invece che in tre.
  *
- * Il bottone è disattivato finché non esiste il carrello: arriva nella fase
- * successiva insieme al pagamento. È preferibile un bottone dichiaratamente
- * inattivo a uno che sembra funzionare e non fa nulla.
+ * Dopo l'aggiunta la conferma resta in linea, sotto il bottone: niente
+ * scorrimento automatico e niente pannello che scivola da destra. Chi vuole
+ * continuare a guardare non viene interrotto, chi vuole pagare ha il link.
  */
 
 export function SelettoreAcquisto({ prodotto }: { prodotto: Prodotto }) {
@@ -29,10 +31,17 @@ export function SelettoreAcquisto({ prodotto }: { prodotto: Prodotto }) {
      più diretto per farsi rendere il capo. */
   const [taglia, setTaglia] = useState<string | null>(null);
   const [quantita, setQuantita] = useState(1);
+  const [aggiunto, setAggiunto] = useState(false);
 
   const serveTaglia = prodotto.taglie.length > 0;
   const pronto = !serveTaglia || taglia !== null;
   const totale = prodotto.prezzoCentesimi * quantita;
+
+  function aggiungiAlCarrello() {
+    if (!pronto) return;
+    aggiungi({ slug: prodotto.slug, variante, taglia, qty: quantita });
+    setAggiunto(true);
+  }
 
   return (
     <div>
@@ -106,17 +115,32 @@ export function SelettoreAcquisto({ prodotto }: { prodotto: Prodotto }) {
         <p className="dato text-right text-lg text-bianco">{formattaPrezzo(totale)}</p>
       </div>
 
-      {/* Variante secondaria, non primaria: un bottone lime spento sembra rotto,
-          un bottone a contorno spento si legge come «non ancora attivo». */}
       <div className="mt-6">
-        <Bottone variante="secondario" pieno disabled>
+        <Bottone variante="primario" pieno={false} disabled={!pronto} onClick={aggiungiAlCarrello}>
           Aggiungi al carrello
         </Bottone>
-        <p className="mt-3 text-xs leading-relaxed text-grigio">
-          {serveTaglia && !pronto
-            ? 'Scegli una taglia per continuare.'
-            : 'Carrello e pagamento arrivano nella prossima fase di sviluppo.'}
-        </p>
+
+        {serveTaglia && !pronto && (
+          <p className="mt-3 text-xs leading-relaxed text-grigio">
+            Scegli una taglia per continuare.
+          </p>
+        )}
+
+        {/* `aria-live`: chi non vede lo schermo deve sapere che l'aggiunta è
+            avvenuta, non solo chi guarda il riquadro comparire. */}
+        <div aria-live="polite" className="mt-4">
+          {aggiunto && (
+            <div className="border filetto bg-nero-2 p-3">
+              <p className="etichetta text-bianco">Aggiunto al carrello</p>
+              <Link
+                href="/carrello"
+                className="etichetta tattile mt-2 inline-block text-grigio underline underline-offset-4 transition-colors duration-[var(--durata-istantanea)] hover:text-bianco"
+              >
+                Vai al carrello →
+              </Link>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

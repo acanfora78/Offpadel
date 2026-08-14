@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Logo } from './Logo';
+import { BadgeCarrello } from './BadgeCarrello';
 import { formattaPrezzo, ORDINE_MINIMO_CENTESIMI } from '@/lib/catalog';
 
 /**
@@ -34,13 +35,14 @@ export function Intestazione() {
             <Logo className="text-2xl" />
           </Link>
 
-          <nav>
+          <nav className="flex items-center gap-5">
             <Link
               href="/#catalogo"
               className="etichetta tattile text-grigio transition-colors duration-[var(--durata-istantanea)] hover:text-bianco"
             >
               Catalogo
             </Link>
+            <BadgeCarrello />
           </nav>
         </header>
       </div>
